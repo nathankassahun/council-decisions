@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Class of 2028 Council Decision</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wtech-blue: #0284c7; /* Darker, more print-like blue */
+            --wtech-gold: #fbbf24;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; 
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        h1, h2, .header-font {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.8s ease-in; }
+        .slide-up { animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .pulse { animation: pulse 2s infinite; }
+        .pop-in { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .countdown-pop { animation: countdownPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes countdownPop { 
+            0% { transform: scale(0.5); opacity: 0; } 
+            50% { transform: scale(1.2); opacity: 1; } 
+            100% { transform: scale(1); opacity: 0; } 
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Letter Styling */
+        .paper-sheet {
+            background: white;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+        
+        /* Official Header Strip */
+        .official-strip {
+            background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+        }
+
+        .btn-primary {
+            background: #0f172a;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s;
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-action {
+            background: #0284c7;
+            color: white;
+            transition: transform 0.1s;
+        }
+        .btn-action:active { transform: scale(0.96); }
+
+        .hidden { display: none !important; }
+        
+        /* Ticket/Meeting Styling */
+        .ticket-stub {
+            background-image: radial-gradient(circle at 0 0, transparent 0, transparent 0), radial-gradient(circle at 100% 0, transparent 0, transparent 0);
+            border: 2px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center relative py-6 px-4">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- STEP 1: LOGIN SCREEN -->
+    <div id="login-screen" class="w-full max-w-md flex flex-col items-center space-y-6 z-10">
+        <div class="paper-sheet w-full p-8 rounded-xl text-center space-y-6">
+        <div class="w-24 h-24 bg-sky-100 rounded-full mx-auto flex items-center justify-center mb-2 shadow-inner overflow-hidden">
+            <img
+                src="classcouncillogo.png"
+                alt="Class Council Logo"
+                class="w-full h-full object-cover rounded-full"
+            />
+        </div>
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 uppercase">Western Tech</h1>
+                <h2 class="text-xl text-sky-600 font-bold uppercase tracking-wider">Class of 2028 Council</h2>
+                <p class="text-slate-500 text-sm mt-2 font-medium">Official Decision Portal</p>
+            </div>
+
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+                <div class="text-left">
+                    <label class="block text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">Enter Your Full Name</label>
+                    <input type="text" id="name-input" placeholder="e.g. John Doe" class="w-full bg-slate-50 border-2 border-slate-200 rounded-lg p-4 text-slate-900 focus:outline-none focus:border-sky-500 transition-colors text-lg placeholder-slate-400 font-medium">
+                </div>
+                <button onclick="checkStatus()" class="btn-primary w-full py-4 rounded-lg text-lg flex items-center justify-center gap-2">
+                    View Decision <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+                <p id="error-msg" class="text-red-500 text-sm font-bold hidden bg-red-50 p-2 rounded">Name not found. Please try again.</p>
+            </div>
+        </div>
+        <p class="text-slate-400 text-xs font-medium">Executive Board Communication</p>
+    </div>
+
+    <!-- STEP 2: SUSPENSE / COUNTDOWN -->
+    <div id="loading-screen" class="hidden w-full max-w-md p-6 flex flex-col items-center justify-center z-10 h-screen fixed top-0 left-0 bg-slate-900/95 backdrop-blur-md">
+        <!-- Initial Loading -->
+        <div id="spinner-container" class="flex flex-col items-center">
+            <div class="w-20 h-20 border-4 border-slate-700 border-t-sky-400 rounded-full animate-spin mb-6"></div>
+            <h2 class="text-2xl text-white font-bold animate-pulse text-center">Authenticating...</h2>
+        </div>
+        
+        <!-- Countdown Container -->
+        <div id="countdown-container" class="hidden flex flex-col items-center justify-center">
+            <h2 class="text-xl text-sky-400 font-bold uppercase tracking-widest mb-4">Releasing Decision</h2>
+            <div id="countdown-number" class="text-9xl font-black text-white">3</div>
+        </div>
+    </div>
+
+    <!-- STEP 3: RESULT REVEAL -->
+    <div id="result-screen" class="hidden w-full max-w-2xl z-10 pb-20">
+        
+        <!-- Header -->
+        <div class="fade-in text-center mb-6 mt-2">
+            <h1 class="text-4xl md:text-6xl font-black text-slate-900 uppercase leading-none tracking-tighter drop-shadow-sm">Congrat<span class="text-sky-600">ulations!</span></h1>
+            <p class="text-slate-500 font-bold uppercase tracking-widest text-sm mt-2">Official Acceptance Letter</p>
+        </div>
+
+        <!-- The Letter Card -->
+        <div class="paper-sheet rounded-xl overflow-hidden slide-up shadow-2xl">
+            <!-- Official Strip -->
+            <div class="official-strip p-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="award" class="w-6 h-6 text-yellow-400"></i>
+                    <span class="font-bold tracking-wider text-sm">OFFICIAL APPOINTMENT</span>
+                </div>
+                <span class="text-xs text-slate-400 font-mono">ID: 2028-CNCL</span>
+            </div>
+
+            <div class="p-6 md:p-10">
+                <!-- Date -->
+                <p class="text-slate-400 text-sm font-bold mb-6 uppercase tracking-wide">January 2026</p>
+
+                <!-- Salutation -->
+                <h2 class="text-2xl font-bold text-slate-900 mb-4 serif-font">Dear <span id="student-name"></span>,</h2>
+                
+                <!-- Body -->
+                <p class="text-slate-700 text-base md:text-lg leading-relaxed mb-6">
+                    On behalf of the Executive Board, I am thrilled to offer you a position on the <strong class="text-slate-900">Class of 2028 Council</strong>! We received a high volume of impressive applications, but your specific ideas and background stood out to us.
+                </p>
+
+                <!-- Assignment Box -->
+                <div class="bg-slate-50 border-l-8 border-sky-600 p-6 my-8 rounded-r-lg shadow-sm">
+                    <p class="text-xs text-sky-600 uppercase font-bold tracking-widest mb-2">You have been placed on:</p>
+                    <h3 id="committee-name" class="text-3xl md:text-4xl text-slate-900 font-black header-font uppercase mb-3">Events Committee</h3>
+                    <p id="committee-blurb" class="text-slate-600 italic text-sm leading-relaxed border-t border-slate-200 pt-3">
+                        <!-- Blurb goes here -->
+                    </p>
+                </div>
+
+                <!-- Team Roster -->
+                <div class="mt-8">
+                    <h3 class="flex items-center gap-2 text-slate-900 font-bold uppercase mb-4 border-b border-slate-200 pb-2">
+                        <i data-lucide="users" class="text-sky-600 w-5 h-5"></i> Your Team Roster
+                    </h3>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                        <div id="roster-list" class="divide-y divide-slate-100">
+                            <!-- Roster injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Signature -->
+            <div class="bg-slate-50 p-6 md:px-10 border-t border-slate-200">
+                <p class="font-serif italic text-xl text-slate-800">Nathan Kassahun</p>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">President, Class of 2028</p>
+            </div>
+        </div>
+
+        <!-- ACTION REQUIRED SECTION (Bigger Deal) -->
+        <div class="mt-8 slide-up space-y-6" style="animation-delay: 0.2s;">
+            
+            <div class="flex items-center gap-3 mb-2 px-2">
+                <div class="h-1 flex-grow bg-slate-300 rounded"></div>
+                <span class="text-slate-400 font-bold text-xs uppercase tracking-widest">Required Actions</span>
+                <div class="h-1 flex-grow bg-slate-300 rounded"></div>
+            </div>
+
+            <!-- STEP 1: TEXT TO ACCEPT -->
+            <div class="paper-sheet p-1 rounded-xl shadow-lg transform transition hover:scale-[1.01]">
+                <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white p-4 rounded-t-lg flex items-center justify-between">
+                    <h3 class="font-bold text-lg uppercase flex items-center gap-2">
+                        <span class="bg-white text-green-600 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                        Accept Position
+                    </h3>
+                    <span class="text-xs bg-green-700 px-2 py-1 rounded font-bold uppercase">Due Jan 19</span>
+                </div>
+                <div class="p-6 text-center">
+                    <p class="text-slate-600 font-medium mb-4">You must confirm your spot immediately via text.</p>
+                    <a href="sms:4434310382?body=Hi Nathan, I accept my position on the Class of 2028 Council!" class="btn-action w-full py-4 rounded-lg text-lg font-bold flex items-center justify-center gap-3 shadow-lg bg-green-600 hover:bg-green-700">
+                        <i data-lucide="message-square" class="w-6 h-6"></i>
+                        Tap to Text Nathan
+                    </a>
+                    <p class="text-xs text-slate-400 mt-2">Sends text to (443) 431-0382</p>
+                </div>
+            </div>
+
+            <!-- STEP 2: ONBOARDING -->
+            <div class="paper-sheet p-6 rounded-xl shadow-md flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="flex items-start gap-4">
+                    <span class="bg-slate-100 text-slate-500 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0">2</span>
+                    <div>
+                        <h4 class="font-bold text-slate-900">Complete Onboarding</h4>
+                        <p class="text-sm text-slate-500">Watch the short EdPuzzle module.</p>
+                    </div>
+                </div>
+                <a href="https://edpuzzle.com/join/coinaru" target="_blank" class="px-6 py-2 bg-slate-800 text-white rounded-lg font-bold text-sm w-full md:w-auto text-center">Start Module</a>
+            </div>
+
+            <!-- STEP 3: GOOGLE CHAT -->
+            <div class="paper-sheet p-6 rounded-xl shadow-md">
+                 <div class="flex items-start gap-4 mb-4">
+                    <span class="bg-slate-100 text-slate-500 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0">3</span>
+                    <div>
+                        <h4 class="font-bold text-slate-900">Get Connected</h4>
+                        <p class="text-sm text-slate-500">Download Google Chat & log in with BCPS account.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Apple App Store SVG Button -->
+                    <a href="https://apps.apple.com/us/app/google-chat/id1163852619" target="_blank" class="flex items-center justify-center bg-black text-white py-2 rounded-lg hover:opacity-80 transition shadow-md">
+                        <svg class="h-8 w-auto" viewBox="0 0 135 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                           <path d="M19.9,10.6c-2.3,0-3.9,1.1-4.7,2.2l-0.2-1.9H8.4v19.4h6.6v-8c0-1.9,0.7-3.3,2.7-3.3c2.1,0,2.5,1.8,2.5,3.4v8h6.6v-9.1C26.7,16.4,24,10.6,19.9,10.6z" fill="white" style="display:none;"/> 
+                           <!-- Refined Apple Logo -->
+                           <path d="M22.9 17.6c-0.9 1.1-2.3 1.8-3.7 1.7-0.1-2.3 1.3-4.1 2.9-5 1 1 2.7 0.8 3.9 0.9 0.2 2.4-1.8 3.9-3.1 4.4zm-0.4 2.5c2 0 3 1.3 3.9 1.3 0.8 0 1.5-0.8 2.5-0.8 1 0 1.8 0.9 2.6 2.1 1 1.5 1.4 3.4 0.3 5.1-0.9 1.3-1.9 2.8-3.7 2.9-1.7 0-2.2-1.1-4.2-1.1-2 0-2.6 1.1-4.2 1.1-1.6 0-3.1-2.3-4.1-3.8-2-3-2.1-7.2 1.4-7.9 1.6-0.3 3.2 0.6 5 0.6z" fill="white"/>
+                           <text x="38" y="25" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="14" font-weight="600" fill="white">App Store</text>
+                        </svg>
+                    </a>
+                    
+                    <!-- Google Play SVG Button -->
+                    <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.dynamite&hl=en_US&gl=US" target="_blank" class="flex items-center justify-center bg-black text-white py-2 rounded-lg hover:opacity-80 transition shadow-md">
+                        <svg class="h-8 w-auto" viewBox="0 0 145 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Play Triangle -->
+                            <path d="M14 8L27 20L14 32V8Z" fill="white"/>
+                            <path d="M14 8L20 20L28 12.5L14 8Z" fill="#A4C639" fill-opacity="0.5"/> 
+                            <text x="36" y="25" font-family="Roboto, Arial, sans-serif" font-size="14" font-weight="600" fill="white">Google Play</text>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+             <!-- STEP 4: CONSTITUTION (BIGGER DEAL) -->
+             <div class="paper-sheet p-6 rounded-xl shadow-md flex items-center gap-4 border-l-8 border-slate-700 hover:bg-slate-50 transition">
+                <div class="bg-slate-200 p-3 rounded-full flex-shrink-0">
+                    <i data-lucide="scale" class="w-6 h-6 text-slate-700"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-slate-900 text-lg">Review Constitution</h4>
+                    <p class="text-sm text-slate-500 mb-2">Mandatory reading before ratification vote.</p>
+                    <a href="https://docs.google.com/document/d/147on2_yhzM6fcdr9dRwM16g8oqnthd4DXPF_vw9xqYA/edit?usp=sharing&authuser=1" target="_blank" class="inline-flex items-center gap-1 text-sky-600 font-bold hover:underline">
+                        Open Document <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- MEETING DETAILS (BIGGER DEAL) -->
+        <div class="mt-12 slide-up" style="animation-delay: 0.4s;">
+            <div class="ticket-stub bg-white p-8 rounded-xl shadow-2xl relative overflow-hidden border-2 border-dashed border-slate-300 transform rotate-1 hover:rotate-0 transition duration-300">
+                <!-- Decorative Circle -->
+                <div class="absolute -right-16 -top-16 w-40 h-40 bg-yellow-100 rounded-full flex items-center justify-center z-0 opacity-50"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b-2 border-slate-100 pb-4 mb-6">
+                        <div>
+                            <span class="bg-yellow-400 text-yellow-900 text-xs font-black uppercase px-2 py-1 rounded shadow-sm">Mandatory Attendance</span>
+                            <h3 class="text-3xl font-black text-slate-900 uppercase tracking-tight mt-1">First Full Meeting</h3>
+                        </div>
+                        <div class="text-right mt-2 md:mt-0">
+                            <p class="text-xs text-slate-400 font-bold uppercase tracking-widest">Mark Your Calendar</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-4">
+                                <div class="bg-slate-100 p-3 rounded-xl"><i data-lucide="calendar-check-2" class="w-8 h-8 text-sky-700"></i></div>
+                                <div>
+                                    <p class="text-xs text-slate-500 font-bold uppercase">Date</p>
+                                    <p class="text-xl font-bold text-slate-900">Wednesday, Jan 21st</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="bg-slate-100 p-3 rounded-xl"><i data-lucide="clock" class="w-8 h-8 text-sky-700"></i></div>
+                                <div>
+                                    <p class="text-xs text-slate-500 font-bold uppercase">Time</p>
+                                    <p class="text-xl font-bold text-slate-900">2:30 PM – 3:30 PM</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="bg-slate-100 p-3 rounded-xl"><i data-lucide="map-pin" class="w-8 h-8 text-sky-700"></i></div>
+                                <div>
+                                    <p class="text-xs text-slate-500 font-bold uppercase">Location</p>
+                                    <p class="text-base font-bold text-slate-900 italic text-slate-400">TBA (Check GC)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                            <h4 class="font-bold text-slate-900 uppercase tracking-widest text-sm mb-4 flex items-center gap-2">
+                                <i data-lucide="list-todo" class="w-4 h-4"></i> The Agenda
+                            </h4>
+                            <ul class="space-y-4">
+                                <li class="flex gap-3">
+                                    <i data-lucide="gavel" class="w-5 h-5 text-slate-400 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-sm">Ratification Vote</p>
+                                        <p class="text-xs text-slate-500">Official vote on Charters & Constitution.</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <i data-lucide="book-open" class="w-5 h-5 text-slate-400 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-sm">Swearing-In Ceremony</p>
+                                        <p class="text-xs text-slate-500">Bring an optional religious/personal text.</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <i data-lucide="lightbulb" class="w-5 h-5 text-slate-400 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-sm">Committee Planning</p>
+                                        <p class="text-xs text-slate-500">Breakout sessions for first initiatives.</p>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3 bg-yellow-50 p-2 rounded-lg -mx-2">
+                                    <i data-lucide="cookie" class="w-5 h-5 text-yellow-600 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <p class="font-bold text-yellow-900 text-sm">Food Provided</p>
+                                        <p class="text-xs text-yellow-700">Chocolate chip cookies! (Reply w/ allergies)</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center py-12 opacity-50">
+            <p class="header-font text-xl font-bold uppercase tracking-widest text-slate-400">Go Wolverines</p>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const blurbs = {
+            "Academics & Extracurriculars": "This is our 'High Performance' team. We selected you because of your experience in leadership and tutoring. Your challenge is to create resources that actually help students improve their GPAs without being boring, and to support the clubs that make our school unique.",
+            "Budget & Fundraising": "You are the backbone of the council. Without money, no events happen. We selected this team specifically for your mix of technical skills, math ability, and fundraising creativity. Your job is to keep us realistic and ensure every dollar is tracked and spent wisely.",
+            "Events": "You are the morale of the Sophomore class. We chose this team because you represent the energy and spirit of Western Tech. Your goal is to plan events that appeal to everyone—not just one group of students—and to build hype that gets people excited to come to school.",
+            "Field Trips": "This committee is going to be the engine of our class. We aren't just picking fun places; we are building detailed proposals, competing to win the class vote, and executing complex logistics. We selected you because we need people who can handle research, planning, and execution. Get ready to hit the ground running.",
+            "Student Outreach & Opinions": "You are the voice of the people. We don't want this committee to just sit around; we need you active and talking to students who feel unheard. Your job is to find out what the class wants and hold the rest of the council accountable to deliver it."
+        };
+
+        const assignments = {
+            "John Chhau": "Academics & Extracurriculars",
+            "Adannaya Okpala": "Academics & Extracurriculars",
+            "Mahnoor Umair": "Academics & Extracurriculars",
+            "Nevaeh Robinson": "Academics & Extracurriculars",
+            "Raven Robinson": "Academics & Extracurriculars",
+            "Olive Ouslander": "Academics & Extracurriculars",
+            "Sesai Saenz": "Budget & Fundraising",
+            "Princess Uzoma": "Budget & Fundraising",
+            "Samuel San Aung": "Budget & Fundraising",
+            "Asher Sproat": "Budget & Fundraising",
+            "Zainab Mikhail-Olaiya": "Budget & Fundraising",
+            "Victoria Okenkpa": "Events",
+            "London Amos": "Events",
+            "Chizitara Ekpe": "Events",
+            "Daniel Yechale": "Events",
+            "Maniyah Day": "Events",
+            "Nora Vallon": "Field Trips",
+            "Emnet Yohannes": "Field Trips",
+            "Khandaker Suha": "Field Trips",
+            "Tanvir Akbar": "Field Trips",
+            "Destiny Gabriels": "Field Trips",
+            "Fadi Kamil": "Field Trips",
+            "Olamipo Afesojaye": "Student Outreach & Opinions",
+            "John Cummiskey": "Student Outreach & Opinions",
+            "Christopher Beltran": "Student Outreach & Opinions",
+            "Lydia Gizachew": "Student Outreach & Opinions",
+            "Gabriel Njoroge": "Student Outreach & Opinions",
+            "Nathan Kassahun": "President (Demo View)" 
+        };
+
+        const contacts = {
+            "Victoria Okenkpa": "4433373511",
+            "Lydia Gizachew": "4438199547",
+            "Nora Vallon": "6678027857",
+            "Sesai Saenz": "4438392327",
+            "Daniel Yechale": "2028305271",
+            "Emnet Yohannes": "6674441290",
+            "Maniyah Day": "4109088786",
+            "John Chhau": "4102273817",
+            "Olive Ouslander": "4438446500",
+            "Princess Uzoma": "4439929778",
+            "Samuel San Aung": "4433813795",
+            "Thomas Johnson": "2408568050",
+            "Adannaya Okpala": "4439695178",
+            "Chizitara Ekpe": "4435634875",
+            "Christopher Beltran": "4437187397",
+            "Khandaker Suha": "2402173073",
+            "London Amos": "6673247936",
+            "Mahnoor Umair": "6674398903",
+            "Zainab Mikhail-Olaiya": "2405597993",
+            "Nevaeh Robinson": "4439007920",
+            "Raven Robinson": "4438329457",
+            "Tanvir Akbar": "4108550211",
+            "Fadi Kamil": "6676771552",
+            "Asher Sproat": "4105916734",
+            "John Cummiskey": "4438400181",
+            "Destiny Gabriels": "6672008546",
+            "Olamipo Afesojaye": "4432263881",
+            "Gabriel Njoroge": "4436154642",
+            "Nathan Kassahun": "0000000000"
+        };
+
+        // --- LOGIC ---
+        function initIcons() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            } else {
+                setTimeout(initIcons, 500);
+            }
+        }
+        window.addEventListener('DOMContentLoaded', initIcons);
+
+        function formatPhoneNumber(phoneNumberString) {
+            var cleaned = ('' + phoneNumberString).replace(/\D/g, '');
+            var match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
+            if (match) {
+                return '(' + match[1] + ') ' + match[2] + '-' + match[3];
+            }
+            return phoneNumberString;
+        }
+
+        function checkStatus() {
+            const inputName = document.getElementById('name-input').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            
+            // Normalize input
+            const matchedName = Object.keys(assignments).find(key => key.toLowerCase() === inputName.toLowerCase());
+
+            if (matchedName) {
+                errorMsg.classList.add('hidden');
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('loading-screen').classList.remove('hidden');
+                
+                // Suspense Sequence
+                // 1. Authenticating
+                setTimeout(() => { 
+                    document.getElementById('spinner-container').classList.add('hidden');
+                    document.getElementById('countdown-container').classList.remove('hidden');
+                    
+                    // 2. Countdown 3
+                    const countEl = document.getElementById('countdown-number');
+                    countEl.innerText = "3";
+                    countEl.classList.add('countdown-pop');
+                    
+                    // 3. Countdown 2
+                    setTimeout(() => {
+                        countEl.classList.remove('countdown-pop');
+                        void countEl.offsetWidth; // Trigger reflow
+                        countEl.innerText = "2";
+                        countEl.classList.add('countdown-pop');
+                    }, 1000);
+
+                    // 4. Countdown 1
+                    setTimeout(() => {
+                        countEl.classList.remove('countdown-pop');
+                        void countEl.offsetWidth; // Trigger reflow
+                        countEl.innerText = "1";
+                        countEl.classList.add('countdown-pop');
+                    }, 2000);
+
+                    // 5. Reveal
+                    setTimeout(() => {
+                        document.getElementById('loading-screen').classList.add('hidden');
+                        document.getElementById('result-screen').classList.remove('hidden');
+                        populateData(matchedName);
+                        startConfetti();
+                    }, 3000);
+
+                }, 2000);
+
+            } else {
+                errorMsg.classList.remove('hidden');
+                const box = document.querySelector('.paper-sheet');
+                box.style.transform = "translateX(5px)";
+                setTimeout(() => box.style.transform = "translateX(-5px)", 50);
+                setTimeout(() => box.style.transform = "translateX(5px)", 100);
+                setTimeout(() => box.style.transform = "translateX(0)", 150);
+            }
+        }
+
+        function populateData(name) {
+            const committee = assignments[name];
+            
+            if(name === "Nathan Kassahun") {
+                 document.getElementById('committee-name').innerText = "Presidential Overview";
+                 document.getElementById('committee-blurb').innerText = "Demo Mode: Viewing what admitted members will see.";
+                 document.getElementById('student-name').innerText = name;
+            } else {
+                document.getElementById('student-name').innerText = name.split(' ')[0];
+                document.getElementById('committee-name').innerText = committee;
+                document.getElementById('committee-blurb').innerText = blurbs[committee];
+            }
+
+            // Build Roster
+            const rosterContainer = document.getElementById('roster-list');
+            rosterContainer.innerHTML = '';
+            
+            const teamMembers = Object.keys(assignments).filter(member => assignments[member] === committee);
+
+            teamMembers.forEach(member => {
+                const phone = contacts[member] || "";
+                const cleanPhone = phone.replace(/\D/g, '');
+                const formattedPhone = formatPhoneNumber(phone);
+                const isMe = member === name;
+
+                const row = document.createElement('div');
+                row.className = `flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 ${isMe ? 'bg-sky-50' : 'hover:bg-slate-50 transition'}`;
+                
+                row.innerHTML = `
+                    <div class="flex flex-col mb-2 sm:mb-0">
+                        <span class="text-slate-900 text-sm font-bold ${isMe ? 'text-sky-700' : ''}">${member} ${isMe ? '(You)' : ''}</span>
+                    </div>
+                    ${phone ? `
+                    <a href="sms:${cleanPhone}" class="flex items-center gap-2 text-slate-500 hover:text-green-600 border border-slate-200 bg-white px-3 py-1.5 rounded-full transition group text-sm font-mono">
+                        <i data-lucide="message-circle" class="w-3 h-3"></i>
+                        Text: ${formattedPhone}
+                    </a>` : '<span class="text-xs text-slate-400 italic">No # Available</span>'}
+                `;
+                rosterContainer.appendChild(row);
+            });
+            
+            initIcons();
+        }
+
+        // --- CONFETTI ENGINE ---
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#0284c7', '#fbbf24', '#e2e8f0']; // Blue, Gold, Gray
+
+            function Particle() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * 8 + 4;
+                this.speedY = Math.random() * 3 + 2;
+                this.speedX = Math.random() * 2 - 1;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 5 - 2.5;
+            }
+
+            Particle.prototype.update = function() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            Particle.prototype.draw = function() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+
+            for (let i = 0; i < 100; i++) {
+                particles.push(new Particle());
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animateConfetti);
+            }
+
+            animateConfetti();
+        }
+
+        document.getElementById('name-input').addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkStatus();
+            }
+        });
+    </script>
+</body>
+</html>
